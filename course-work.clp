@@ -434,6 +434,7 @@
 )
 
 (defrule penalty-low-votes-all-platforms
+   (recommendation (movie-title ?title) (score ?s))
    (movie (title ?title)
           (kp-votes ?kpv&:(< ?kpv 10000))
           (imdb-votes ?iv&:(< ?iv 10000))
@@ -446,6 +447,7 @@
 
 (defrule bonus-imdb-top250
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (imdb-top250 TRUE))
@@ -459,6 +461,7 @@
 
 (defrule bonus-rt-best250
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (rt-best250 TRUE))
@@ -472,6 +475,7 @@
 
 (defrule penalty-imdb-bottom100
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (imdb-bottom100 TRUE))
@@ -486,6 +490,7 @@
 
 (defrule penalty-rt-worst100
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (rt-worst100 TRUE))
@@ -500,6 +505,7 @@
 
 (defrule penalty-kp-worst250
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie (title ?title) (kp-worst250 TRUE))
    (not (applied ?title "penalty-kp-worst250"))
    =>
@@ -511,6 +517,7 @@
 
 (defrule penalty-all-antiratings
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (kp-worst250 TRUE)
@@ -526,6 +533,7 @@
 
 (defrule bonus-very-high-kp
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (kp-rating ?rating&:(>= ?rating 8.5)))
@@ -539,6 +547,7 @@
 
 (defrule bonus-very-high-imdb
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (imdb-rating ?rating&:(>= ?rating 8.5)))
@@ -552,6 +561,7 @@
 
 (defrule bonus-very-high-rt
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (rt-rating ?rating&:(>= ?rating 95.0)))
@@ -566,6 +576,7 @@
 
 (defrule penalty-very-low-kp
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (kp-rating ?rating&:(< ?rating 4.0)))
@@ -580,6 +591,7 @@
 
 (defrule penalty-very-low-imdb
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (imdb-rating ?rating&:(< ?rating 4.0)))
@@ -594,6 +606,7 @@
 
 (defrule penalty-very-low-rt
    (declare (salience 0))
+   (recommendation (movie-title ?title) (score ?s))
    (movie
       (title ?title)
       (rt-rating ?rating&:(< ?rating 20.0)))
