@@ -1,6 +1,5 @@
 (deftemplate user-preference
    (slot genre (default none))
-   (slot hate-genre (default none))
    (slot country (default none))
    (slot period (default any))
    (slot max-runtime (default any))
@@ -75,14 +74,6 @@
                    else
                        FALSE))))))
 
-; (defrule match-genre
-;    (declare (salience 0))
-;    (user-preference (genre ?g&:(neq ?g none)))
-;    (movie (title ?t) (genre ?g))
-;    =>
-;    (assert (recommendation (movie-title ?t) (score 1) (reason "Совпадение по жанру")))
-;    (assert (explanation (rule-name "match-genre") (condition (str-cat "Жанр " ?t " = " ?g)))))
-
 (defrule match-country
    (declare (salience 0))
    (user-preference (country ?c&:(neq ?c none)))
@@ -99,20 +90,6 @@
    =>
    (assert (recommendation (movie-title ?t) (score 1) (reason "Совпадение по периоду")))
    (assert (explanation (rule-name "match-period") (condition (str-cat "Период " ?t " = " ?p)))))
-
-; (defrule mismatch-genre
-;    (declare (salience 0))
-;    (user-preference (genre ?g&:(neq ?g none)))
-;    (movie (title ?t) (genre ?mg&:(neq ?mg ?g)))
-;    =>
-;    (assert (recommendation
-;       (movie-title ?t)
-;       (score -1)
-;       (reason "Несовпадение по жанру")))
-;    (assert (explanation
-;       (rule-name "mismatch-genre")
-;       (condition (str-cat "Жанр фильма " ?t " не совпадает с выбранным жанром " ?g))))
-; )
 
 (defrule mismatch-country
    (declare (salience 0))
@@ -249,6 +226,7 @@
 (defrule bonus-high-rt
    (recommendation (movie-title ?t) (score ?s))
    (movie (title ?t) (rt-rating ?r&:(>= ?r 85.0)))
+   (user-preference (critics-important yes))
    =>
    (assert (recommendation (movie-title ?t) (score 1)
                            (reason "Высокий рейтинг Rotten Tomatoes (>=85%)")))
@@ -267,6 +245,7 @@
 (defrule bonus-popular-rt
    (recommendation (movie-title ?t) (score ?s))
    (movie (title ?t) (rt-votes ?v&:(>= ?v 500)))
+   (user-preference (critics-important yes))
    =>
    (assert (recommendation (movie-title ?t) (score 1)
                            (reason "Популярный фильм на Rotten Tomatoes (>=500 оценок)")))
@@ -276,6 +255,7 @@
 (defrule penalty-unpopular-rt
    (recommendation (movie-title ?t) (score ?s))
    (movie (title ?t) (rt-votes ?v&:(< ?v 100)))
+   (user-preference (critics-important yes))
    =>
    (assert (recommendation (movie-title ?t) (score -1)
                            (reason "Непопулярный фильм на Rotten Tomatoes (<100 оценок)")))
@@ -341,8 +321,6 @@
    (recommendation (movie-title ?title) (score ?s))
    (user-preference (content-type movie))
    (movie (title ?title) (is-series FALSE))
-   (not (recommendation
-      (movie-title ?title) (reason "Соответствие предпочтению полнометражного фильма")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -353,8 +331,6 @@
    (recommendation (movie-title ?title) (score ?s))
    (user-preference (content-type series))
    (movie (title ?title) (is-series TRUE))
-   (not (recommendation
-      (movie-title ?title) (reason "Соответствие предпочтению сериалов")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -365,9 +341,6 @@
    (recommendation (movie-title ?title) (score ?s))
    (user-preference (franchise standalone))
    (movie (title ?title) (sequels-count 0))
-   (not (recommendation
-      (movie-title ?title)
-      (reason "Фильм не имеет продолжений")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -379,9 +352,6 @@
    (recommendation (movie-title ?title) (score ?s))
    (user-preference (franchise franchise))
    (movie (title ?title) (sequels-count ?count&:(> ?count 0)))
-   (not (recommendation
-      (movie-title ?title)
-      (reason "Фильм является частью франшизы или имеет продолжения")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -412,9 +382,6 @@
       (title ?title)
       (kp-rating ?kp)
       (rt-rating ?rt&:(>= (- ?kp (/ ?rt 10.0)) 2.0)))
-   (not (recommendation
-      (movie-title ?title)
-      (reason "Критики оценивают фильм значительно ниже российских зрителей")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -431,9 +398,6 @@
       (title ?title)
       (imdb-rating ?imdb)
       (rt-rating ?rt&:(>= (- ?imdb (/ ?rt 10.0)) 2.0)))
-   (not (recommendation
-      (movie-title ?title)
-      (reason "Критики оценивают фильм значительно ниже зарубежных зрителей")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -448,9 +412,6 @@
       (title ?title)
       (kp-rating ?kp)
       (imdb-rating ?imdb&:(<= (+ ?kp 2.0) ?imdb)))
-   (not (recommendation
-      (movie-title ?title)
-      (reason "Российские зрители оценивают фильм значительно ниже зарубежных")))
    =>
    (assert (recommendation
       (movie-title ?title)
@@ -465,9 +426,6 @@
       (title ?title)
       (kp-rating ?kp)
       (imdb-rating ?imdb&:(<= (+ ?imdb 2.0) ?kp)))
-   (not (recommendation
-      (movie-title ?title)
-      (reason "Зарубежные зрители оценивают фильм значительно ниже российских")))
    =>
    (assert (recommendation
       (movie-title ?title)

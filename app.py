@@ -15,35 +15,74 @@ def index():
 
     if request.method == 'POST':
         env.reset()
+        for fact in list(env.facts()):
+            if fact.template.name == "user-preference":
+                fact.retract()
 
-        for f in env.facts():
-            if f.template.name == "user-preference":
-                f.retract()
+        allowed_values = {
+            'genre': [
+                'none', 'drama', 'crime', 'action', 'sci-fi',
+                'comedy', 'thriller', 'animation', 'fantasy', 'horror'
+            ],
+            'country': [
+                'none', 'USA', 'France', 'Japan',
+                'South-Korea', 'UK', 'Australia'
+            ],
+            'period': [
+                'any', 'classic', 'nineties', 'noughties',
+                'tens', 'recent'
+            ],
+            'max-runtime': ['any', '100', '130', '160', '200'],
+            'max-age': ['any', '6', '12', '16', '18'],
+            'content-type': ['any', 'movie', 'series'],
+            'franchise': ['any', 'standalone', 'franchise'],
+            'reviewer-preference': ['any', 'russian', 'foreign'],
+            'critics-important': ['no', 'yes']
+        }
+        preferences = {}
 
-        genre       = request.form.get('genre', 'none')
-        country     = request.form.get('country', 'none')
-        period      = request.form.get('period', 'any')
-        max_runtime = request.form.get('max-runtime', 'any')
-        max_age     = request.form.get('max-age', 'any')
+        for field, values in allowed_values.items():
+            value = request.form.get(field, values[0])
+            preferences[field] = value if value in values else values[0]
 
         env.assert_string(
-            f"(user-preference (genre {genre}) (country {country}) (period {period}) "
-            f"(max-runtime {max_runtime}) (max-age {max_age}) (stage 6))"
+            f"""
+            (user-preference
+                (genre {preferences['genre']})
+                (country {preferences['country']})
+                (period {preferences['period']})
+                (max-runtime {preferences['max-runtime']})
+                (max-age {preferences['max-age']})
+                (content-type {preferences['content-type']})
+                (franchise {preferences['franchise']})
+                (reviewer-preference {preferences['reviewer-preference']})
+                (critics-important {preferences['critics-important']})
+                (stage 6))
+            """
         )
+
         env.run(limit=10000)
 
-        for f in env.facts():
-            if f.template.name == "movie-score":
+        for fact in env.facts():
+            if fact.template.name == "movie-score":
                 all_results.append({
-                    'title': f['title'],
-                    'score': f['total'],
-                    'reasons': list(f['reasons']),
+                    'title': fact['title'],
+                    'score': fact['total'],
+                    'reasons': list(fact['reasons']),
                 })
 
-        all_results.sort(key=lambda x: x['score'], reverse=True)
+        all_results.sort(
+            key=lambda x: x['score'],
+            reverse=True
+        )
+
         result = all_results[0] if all_results else None
 
-    return render_template('index.html', result=result, all_results=all_results)
+    return render_template(
+        'index.html',
+        result=result,
+        all_results=all_results
+    )
 
 
 if __name__ == '__main__':

@@ -3,111 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <title>Movie Advisor</title>
-<style>
-    body { font-family: sans-serif; display: flex; padding: 20px; margin: 0; }
-    .form-panel   { width: 40%; padding-right: 30px; }
-    .result-panel { width: 60%; border-left: 2px solid #ccc; padding-left: 30px; }
-    label { display: block; margin-top: 10px; font-weight: 600; }
-    select, button { width: 100%; padding: 8px; margin-top: 5px; }
-    button { margin-top: 18px; cursor: pointer; }
-    .result-box { background: #f0f8ff; padding: 15px; border-radius: 8px; }
-    .result-box h3 { margin: 0 0 6px; }
-    .reasons { margin: 10px 0 0; padding-left: 20px; }
-    .others { margin-top: 16px; }
-    .muted { color: #666; }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
+<div class="form-panel">
+    <h2>Подбор фильма</h2>
+    <form method="POST">
+        <h3 class="section-title">Основные предпочтения</h3>
+        <label>Любимый жанр:</label>
+        <select name="genre">
+            <option value="none">Не важно</option>
+            <option value="drama">Драма</option>
+            <option value="crime">Криминал</option>
+            <option value="action">Боевик</option>
+            <option value="sci-fi">Фантастика</option>
+            <option value="comedy">Комедия</option>
+            <option value="thriller">Триллер</option>
+            <option value="animation">Анимация</option>
+            <option value="fantasy">Фэнтези</option>
+            <option value="horror">Ужасы</option>
+        </select>
+        <label>Страна:</label>
+        <select name="country">
+            <option value="none">Не важно</option>
+            <option value="USA">США</option>
+            <option value="France">Франция</option>
+            <option value="Japan">Япония</option>
+            <option value="South-Korea">Южная Корея</option>
+            <option value="UK">Великобритания</option>
+            <option value="Australia">Австралия</option>
+        </select>
+        <label>Период:</label>
+        <select name="period">
+            <option value="any">Любой</option>
+            <option value="classic">До 1990</option>
+            <option value="nineties">1990-е</option>
+            <option value="noughties">2000-е</option>
+            <option value="tens">2010-е</option>
+            <option value="recent">2020+</option>
+        </select>
+        <label>Макс. продолжительность (мин):</label>
+        <select name="max-runtime">
+            <option value="any">Любая</option>
+            <option value="100">≤ 100</option>
+            <option value="130">≤ 130</option>
+            <option value="160">≤ 160</option>
+            <option value="200">≤ 200</option>
+        </select>
+        <label>Макс. возрастной рейтинг:</label>
+        <select name="max-age">
+            <option value="any">Любой</option>
+            <option value="6">6+</option>
+            <option value="12">12+</option>
+            <option value="16">16+</option>
+            <option value="18">18+</option>
+        </select>
 
-    <div class="form-panel">
-        <h2>Подбор фильма</h2>
-        <form method="POST">
-            <label>Жанр:</label>
-            <select name="genre">
-                <option value="none">Не важно</option>
-                <option value="drama">Драма</option>
-                <option value="crime">Криминал</option>
-                <option value="action">Боевик</option>
-                <option value="sci-fi">Фантастика</option>
-                <option value="comedy">Комедия</option>
-                <option value="thriller">Триллер</option>
-                <option value="animation">Анимация</option>
-                <option value="fantasy">Фэнтези</option>
-                <option value="horror">Ужасы</option>
-            </select>
+        <h3 class="section-title">Дополнительные предпочтения</h3>
 
-            <label>Страна:</label>
-            <select name="country">
-                <option value="none">Не важно</option>
-                <option value="USA">США</option>
-                <option value="France">Франция</option>
-                <option value="Japan">Япония</option>
-                <option value="South-Korea">Южная Корея</option>
-                <option value="UK">Великобритания</option>
-                <option value="Australia">Австралия</option>
-            </select>
+        <label>Тип контента:</label>
+        <select name="content-type">
+            <option value="any">Не важно</option>
+            <option value="movie">Полнометражный фильм</option>
+            <option value="series">Сериал</option>
+        </select>
 
-            <label>Период:</label>
-            <select name="period">
-                <option value="any">Любой</option>
-                <option value="classic">До 1990</option>
-                <option value="nineties">1990-е</option>
-                <option value="noughties">2000-е</option>
-                <option value="tens">2010-е</option>
-                <option value="recent">2020+</option>
-            </select>
+        <label>Предпочтение по франшизам:</label>
+        <select name="franchise">
+            <option value="any">Не важно</option>
+            <option value="standalone">Самостоятельные фильмы</option>
+            <option value="franchise">Фильмы с продолжениями / франшизы</option>
+        </select>
 
-            <label>Макс. продолжительность (мин):</label>
-            <select name="max-runtime">
-                <option value="any">Любая</option>
-                <option value="100">≤ 100</option>
-                <option value="130">≤ 130</option>
-                <option value="160">≤ 160</option>
-                <option value="200">≤ 200</option>
-            </select>
+        <label>Чьим оценкам отдаёте предпочтение?</label>
+        <select name="reviewer-preference">
+            <option value="any">Нет предпочтений</option>
+            <option value="russian">Российских зрителей</option>
+            <option value="foreign">Зарубежных зрителей</option>
+        </select>
 
-            <label>Макс. возрастной рейтинг:</label>
-            <select name="max-age">
-                <option value="any">Любой</option>
-                <option value="6">6+</option>
-                <option value="12">12+</option>
-                <option value="16">16+</option>
-                <option value="18">18+</option>
-            </select>
+        <label>Важны ли оценки профессиональных критиков?</label>
+        <select name="critics-important">
+            <option value="no">Нет</option>
+            <option value="yes">Да</option>
+        </select>
 
-            <button type="submit">Получить подходящий фильм</button>
-        </form>
-    </div>
+        <button type="submit">
+            Получить подходящий фильм
+        </button>
 
-    <div class="result-panel">
-        <h2>Результат</h2>
+    </form>
+</div>
 
-        {% if result %}
-            <div class="result-box">
-                <h3>{{ result.title }}</h3>
-                <p>Общий балл: <strong>{{ result.score }}</strong></p>
-                <div><b>Причины:</b></div>
-                <ul class="reasons">
-                    {% for r in result.reasons %}
-                        <li>{{ r }}</li>
+<div class="result-panel">
+
+    <h2>Результат</h2>
+
+    {% if result %}
+
+        <div class="result-box">
+
+            <h3>{{ result.title }}</h3>
+
+            <p>
+                Общий балл:
+                <strong>{{ result.score }}</strong>
+            </p>
+
+            <div><b>Причины:</b></div>
+
+            <ul class="reasons">
+                {% for r in result.reasons %}
+                    <li>{{ r }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+
+        {% if all_results|length > 1 %}
+
+            <div class="others">
+
+                <b>Другие варианты:</b>
+
+                <ul>
+                    {% for m in all_results[1:5] %}
+                        <li>
+                            {{ m.title }}
+                            <span class="muted">
+                                (балл {{ m.score }})
+                            </span>
+                        </li>
                     {% endfor %}
                 </ul>
+
             </div>
 
-            {% if all_results|length > 1 %}
-                <div class="others">
-                    <b>Другие варианты:</b>
-                    <ul>
-                        {% for m in all_results[1:5] %}
-                            <li>{{ m.title }} <span class="muted">(балл {{ m.score }})</span></li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            {% endif %}
-        {% else %}
-            <p class="muted">Выберите параметры и нажмите кнопку.</p>
         {% endif %}
-    </div>
 
+    {% else %}
+
+        <p class="muted">
+            Выберите параметры и нажмите кнопку.
+        </p>
+
+    {% endif %}
+
+</div>
 </body>
 </html>
