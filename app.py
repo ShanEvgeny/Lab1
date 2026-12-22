@@ -4,7 +4,8 @@ from flask import Flask, render_template, request
 app = Flask(__name__)
 
 env = clips.Environment()
-env.load("lab.clp")
+env.load("course-work.clp")
+env.load("movies.clp")
 
 
 @app.route('/', methods=['GET', 'POST'])
